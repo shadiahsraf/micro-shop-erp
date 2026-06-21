@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>تسجيل الدخول – MicroShop ERP</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;900&display=swap" rel="stylesheet"/>
+  <style>
+    *, *::before, *::after { margin:0; padding:0; box-sizing:border-box; }
+    :root {
+      --primary: #1a1a2e; --accent: #e94560; --bg: #f0f2f5;
+      --card: #fff; --muted: #8892a4; --border: #e2e8f0;
+    }
+    body {
+      font-family: 'Cairo', sans-serif;
+      background: linear-gradient(135deg, #1a1a2e, #16213e, #0f3460);
+      min-height: 100vh;
+      display: flex; align-items: center; justify-content: center;
+      padding: 20px;
+    }
+    .box {
+      background: #fff;
+      border-radius: 24px;
+      padding: 40px 36px;
+      width: min(420px, 100%);
+      box-shadow: 0 20px 60px rgba(0,0,0,.3);
+    }
+    .logo { text-align:center; margin-bottom:8px; font-size:1.6rem; font-weight:900; color:var(--primary); }
+    .logo span { color:var(--accent); }
+    .tagline { text-align:center; color:var(--muted); font-size:.88rem; margin-bottom:28px; }
+
+    /* tabs */
+    .tabs { display:flex; background:var(--bg); border-radius:12px; padding:4px; margin-bottom:24px; }
+    .tab  { flex:1; padding:9px; border:none; background:transparent; border-radius:9px;
+            font-family:'Cairo',sans-serif; font-size:.9rem; font-weight:700; cursor:pointer;
+            color:var(--muted); transition:all .2s; }
+    .tab.active { background:#fff; color:var(--primary); box-shadow:0 2px 8px rgba(0,0,0,.1); }
+
+    .panel { display:none; } .panel.active { display:block; }
+
+    label { display:block; font-size:.83rem; font-weight:700; color:var(--muted); margin-bottom:5px; }
+    input {
+      width:100%; padding:12px 14px; border:1.5px solid var(--border); border-radius:10px;
+      font-size:.95rem; font-family:'Cairo',sans-serif; background:#f8fafc;
+      margin-bottom:14px; transition:border-color .2s; direction:inherit;
+    }
+    input:focus { outline:none; border-color:var(--accent); background:#fff; }
+
+    .btn-submit {
+      width:100%; padding:13px; border:none; border-radius:12px;
+      background:var(--accent); color:#fff; font-size:1rem; font-weight:900;
+      font-family:'Cairo',sans-serif; cursor:pointer; transition:all .2s; margin-top:4px;
+    }
+    .btn-submit:hover { background:#c73652; transform:translateY(-1px); }
+
+    .error-msg {
+      background:#fee2e2; color:#dc2626; padding:10px 14px; border-radius:10px;
+      font-size:.85rem; margin-bottom:14px; display:none; text-align:center;
+    }
+    .demo-hint {
+      text-align:center; margin-top:18px; font-size:.8rem; color:var(--muted);
+      background:#f8fafc; border-radius:10px; padding:10px;
+    }
+    .demo-hint strong { color:var(--primary); }
+  </style>
+</head>
+<body>
+  <div class="box">
+    <div class="logo"><span>Micro</span>Shop ERP</div>
+    <div class="tagline">نظام إدارة المحلات الصغيرة</div>
+
+    <!-- TABS -->
+    <div class="tabs">
+      <button class="tab active" onclick="switchTab('login')">تسجيل الدخول</button>
+      <button class="tab"        onclick="switchTab('register')">محل جديد</button>
+    </div>
+
+    <!-- ERROR -->
+    <div class="error-msg" id="error-msg"></div>
+
+    <!-- LOGIN PANEL -->
+    <div class="panel active" id="panel-login">
+      <label>اسم المستخدم</label>
+      <input id="login-user" placeholder="username" autocomplete="username"/>
+      <label>كلمة المرور</label>
+      <input id="login-pass" type="password" placeholder="••••••••" autocomplete="current-password"/>
+      <button class="btn-submit" onclick="doLogin()">دخول ←</button>
+      <div class="demo-hint">
+        حساب تجريبي: <strong>demo</strong> / <strong>demo123</strong>
+      </div>
+    </div>
+
+    <!-- REGISTER PANEL -->
+    <div class="panel" id="panel-register">
+      <label>اسم المحل</label>
+      <input id="reg-shopname" placeholder="مثال: بقالة النور"/>
+      <label>اسم المستخدم</label>
+      <input id="reg-user" placeholder="يُستخدم لتسجيل الدخول" autocomplete="username"/>
+      <label>كلمة المرور</label>
+      <input id="reg-pass" type="password" placeholder="••••••••" autocomplete="new-password"/>
+      <label>تأكيد كلمة المرور</label>
+      <input id="reg-pass2" type="password" placeholder="••••••••" autocomplete="new-password"/>
+      <button class="btn-submit" onclick="doRegister()">إنشاء الحساب ←</button>
+    </div>
+
+  </div>
+
+  <script>
+    function switchTab(name) {
+      document.querySelectorAll('.tab').forEach((t,i) =>
+        t.classList.toggle('active', (i===0 && name==='login') || (i===1 && name==='register')));
+      document.getElementById('panel-login').classList.toggle('active', name==='login');
+      document.getElementById('panel-register').classList.toggle('active', name==='register');
+      hideError();
+    }
+
+    function showError(msg) {
+      const el = document.getElementById('error-msg');
+      el.textContent = msg; el.style.display = 'block';
+    }
+    function hideError() { document.getElementById('error-msg').style.display = 'none'; }
+
+    async function doLogin() {
+      hideError();
+      const username = document.getElementById('login-user').value.trim();
+      const password = document.getElementById('login-pass').value;
+      if (!username || !password) { showError('أدخل اسم المستخدم وكلمة المرور'); return; }
+
+      const res  = await fetch('/api/login', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ username, password })
+      });
+      const data = await res.json();
+      if (!res.ok) { showError(data.error || 'خطأ في تسجيل الدخول'); return; }
+      window.location.href = '/index.html';
+    }
+
+    async function doRegister() {
+      hideError();
+      const shop_name = document.getElementById('reg-shopname').value.trim();
+      const username  = document.getElementById('reg-user').value.trim();
+      const password  = document.getElementById('reg-pass').value;
+      const password2 = document.getElementById('reg-pass2').value;
+
+      if (!shop_name || !username || !password) { showError('أكمل جميع البيانات'); return; }
+      if (password !== password2) { showError('كلمتا المرور غير متطابقتين'); return; }
+      if (password.length < 6)    { showError('كلمة المرور 6 أحرف على الأقل'); return; }
+
+      const res  = await fetch('/api/register', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ username, password, shop_name })
+      });
+      const data = await res.json();
+      if (!res.ok) { showError(data.error || 'خطأ في إنشاء الحساب'); return; }
+      window.location.href = '/index.html';
+    }
+
+    // Enter key support
+    document.addEventListener('keydown', e => {
+      if (e.key !== 'Enter') return;
+      if (document.getElementById('panel-login').classList.contains('active')) doLogin();
+      else doRegister();
+    });
+  </script>
+</body>
+</html>

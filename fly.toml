@@ -1,0 +1,22 @@
+# Fly.io config for MicroShop ERP
+# Rename "app" below to something globally unique (e.g. micro-shop-erp-yourname).
+app = "micro-shop-erp-sevo"
+primary_region = "fra"   # pick a region near you: fra, ams, lhr, iad, cdg...
+
+[build]
+
+[env]
+  PORT = "3000"
+  DATA_DIR = "/data"     # shop.json lives on the persistent volume here
+
+[http_service]
+  internal_port = 3000
+  force_https = true
+  auto_stop_machines = "stop"
+  auto_start_machines = true
+  min_machines_running = 0   # scale to zero when idle -> stays free
+
+# Persistent disk so shop.json (your lowdb database) survives restarts/redeploys
+[mounts]
+  source = "shop_data"
+  destination = "/data"

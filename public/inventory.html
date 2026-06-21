@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>المخزون – MicroShop ERP</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;900&display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" href="css/style.css"/>
+  <!-- QuaggaJS للباركود -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/quagga/0.12.1/quagga.min.js"></script>
+</head>
+<body>
+
+  <div class="topbar">
+    <div class="logo"><span>Micro</span>Shop ERP</div>
+    <div style="display:flex;align-items:center;gap:12px">
+      <span id="shop-name-display" style="color:rgba(255,255,255,.7);font-size:.88rem"></span>
+      <button class="lang-btn" onclick="toggleLang()">EN / عربي</button>
+      <button class="lang-btn" onclick="logout()" style="background:rgba(233,69,96,.3);border-color:var(--accent)">خروج</button>
+    </div>
+  </div>
+
+  <div class="page-wrap">
+    <a href="index.html" class="back-btn">← <span data-ar="الرئيسية" data-en="Home">الرئيسية</span></a>
+    <div class="section-title" data-ar="📦 المخزون" data-en="📦 Inventory">📦 المخزون</div>
+    <div class="section-sub" data-ar="أضف وتابع منتجات محلك" data-en="Add and track your products">أضف وتابع منتجات محلك</div>
+
+    <!-- ADD PRODUCT FORM -->
+    <div class="card">
+      <div class="form-row">
+        <div class="form-group">
+          <label data-ar="اسم المنتج" data-en="Product Name">اسم المنتج</label>
+          <input id="inv-name" placeholder="مثال: شاي أخضر"/>
+        </div>
+        <div class="form-group">
+          <label data-ar="الفئة" data-en="Category">الفئة</label>
+          <select id="inv-cat">
+            <option value="مشروبات">مشروبات / Beverages</option>
+            <option value="أغذية">أغذية / Food</option>
+            <option value="منظفات">منظفات / Cleaning</option>
+            <option value="إلكترونيات">إلكترونيات / Electronics</option>
+            <option value="أخرى">أخرى / Other</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label data-ar="السعر (ج.م)" data-en="Price (EGP)">السعر (ج.م)</label>
+          <input id="inv-price" type="number" min="0" step="0.01" placeholder="0.00"/>
+        </div>
+        <div class="form-group">
+          <label data-ar="الكمية" data-en="Quantity">الكمية</label>
+          <input id="inv-qty" type="number" min="0" placeholder="0"/>
+        </div>
+      </div>
+
+      <!-- BARCODE ROW -->
+      <div class="form-group">
+        <label data-ar="الباركود / QR (اختياري)" data-en="Barcode / QR (optional)">الباركود / QR (اختياري)</label>
+        <div style="display:flex;gap:10px;align-items:center">
+          <input id="inv-barcode" placeholder="امسح أو اكتب يدوياً..." style="flex:1" readonly
+                 data-ar-placeholder="امسح أو اكتب يدوياً..."
+                 data-en-placeholder="Scan or type manually..."/>
+          <button class="btn btn-outline" onclick="openInvScanner()" style="white-space:nowrap;flex-shrink:0">
+            📷 <span data-ar="مسح" data-en="Scan">مسح</span>
+          </button>
+          <button class="btn btn-outline" onclick="clearBarcode()" style="flex-shrink:0" title="مسح الباركود">✕</button>
+        </div>
+        <div id="inv-barcode-display" style="display:none;margin-top:6px"></div>
+      </div>
+
+      <button class="btn btn-primary" onclick="addProduct()">
+        + <span data-ar="إضافة منتج" data-en="Add Product">إضافة منتج</span>
+      </button>
+    </div>
+
+    <!-- SEARCH -->
+    <div class="card" style="padding:14px 18px;margin-bottom:12px">
+      <input id="search-input" placeholder="🔍 ابحث عن منتج أو باركود..." oninput="renderInventory()"/>
+    </div>
+
+    <!-- TABLE -->
+    <div class="table-wrap">
+      <table>
+        <thead><tr>
+          <th data-ar="المنتج"   data-en="Product">المنتج</th>
+          <th data-ar="الفئة"    data-en="Category">الفئة</th>
+          <th data-ar="السعر"    data-en="Price">السعر</th>
+          <th data-ar="المخزون"  data-en="Stock">المخزون</th>
+          <th data-ar="الباركود" data-en="Barcode">الباركود</th>
+          <th data-ar="الحالة"   data-en="Status">الحالة</th>
+          <th data-ar="إجراءات"  data-en="Actions">إجراءات</th>
+        </tr></thead>
+        <tbody id="inv-table-body"></tbody>
+      </table>
+    </div>
+    <div id="inv-empty" style="display:none;text-align:center;padding:50px;color:var(--muted)">
+      <div style="font-size:3rem">📭</div>
+      <div data-ar="لا توجد منتجات" data-en="No products yet">لا توجد منتجات</div>
+    </div>
+  </div>
+
+  <!-- ══ SCANNER MODAL (Inventory) ══ -->
+  <div class="overlay" id="inv-scanner-overlay">
+    <div class="modal" style="direction:inherit;font-family:'Cairo',sans-serif;max-width:520px">
+
+      <div style="font-weight:900;font-size:1.1rem;margin-bottom:4px">
+        📷 <span data-ar="مسح الباركود / QR" data-en="Scan Barcode / QR">مسح الباركود / QR</span>
+      </div>
+      <div style="font-size:.82rem;color:var(--muted);margin-bottom:14px"
+           data-ar="وجّه الكاميرا نحو الباركود أو كود QR" data-en="Point camera at barcode or QR code">
+        وجّه الكاميرا نحو الباركود أو كود QR
+      </div>
+
+      <!-- Camera selector -->
+      <div class="form-group" style="margin-bottom:12px">
+        <label data-ar="اختر الكاميرا" data-en="Select Camera">اختر الكاميرا</label>
+        <select id="inv-camera-select" onchange="switchCamera('inv')"></select>
+      </div>
+
+      <!-- Video viewport -->
+      <div id="inv-scanner-viewport" style="
+        width:100%; height:260px;
+        background:#000; border-radius:14px;
+        overflow:hidden; position:relative;
+      ">
+        <div id="inv-scanner-hint" style="
+          position:absolute;inset:0;display:flex;flex-direction:column;
+          align-items:center;justify-content:center;color:#fff;gap:10px;
+          font-size:.9rem;text-align:center;padding:20px;
+        ">
+          <div style="font-size:2.5rem">📷</div>
+          <span data-ar="جاري تشغيل الكاميرا..." data-en="Starting camera...">جاري تشغيل الكاميرا...</span>
+        </div>
+        <!-- خط المسح المتحرك -->
+        <div id="inv-scan-line" style="display:none;
+          position:absolute;left:5%;right:5%;height:2px;
+          background:linear-gradient(90deg,transparent,#e94560,transparent);
+          animation:scanline 2s linear infinite;top:50%;
+        "></div>
+      </div>
+
+      <!-- Result -->
+      <div id="inv-scan-result" style="
+        display:none;
+        margin-top:12px;padding:12px 16px;
+        background:#d1fae5;border-radius:10px;
+        font-weight:700;color:#059669;font-size:.95rem;
+        text-align:center;
+      "></div>
+
+      <!-- Manual input fallback -->
+      <div style="margin-top:12px">
+        <label style="font-size:.8rem;color:var(--muted)">
+          <span data-ar="أو أدخل الباركود يدوياً:" data-en="Or enter barcode manually:">أو أدخل الباركود يدوياً:</span>
+        </label>
+        <div style="display:flex;gap:8px;margin-top:4px">
+          <input id="inv-manual-barcode" placeholder="1234567890..." style="flex:1"
+                 onkeydown="if(event.key==='Enter') confirmManualBarcode('inv')"/>
+          <button class="btn btn-primary btn-sm" onclick="confirmManualBarcode('inv')">
+            <span data-ar="تأكيد" data-en="OK">تأكيد</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="modal-actions" style="margin-top:14px">
+        <button class="btn btn-outline" style="flex:1" onclick="closeInvScanner()">
+          <span data-ar="إغلاق" data-en="Close">إغلاق</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══ EDIT MODAL ══ -->
+  <div class="overlay" id="edit-overlay">
+    <div class="modal" style="direction:inherit;font-family:'Cairo',sans-serif">
+      <div style="font-weight:900;font-size:1.1rem;margin-bottom:18px" data-ar="✏️ تعديل المنتج" data-en="✏️ Edit Product">✏️ تعديل المنتج</div>
+      <input type="hidden" id="edit-id"/>
+      <div class="form-group">
+        <label data-ar="اسم المنتج" data-en="Name">اسم المنتج</label>
+        <input id="edit-name"/>
+      </div>
+      <div class="form-group">
+        <label data-ar="الفئة" data-en="Category">الفئة</label>
+        <select id="edit-cat">
+          <option value="مشروبات">مشروبات</option>
+          <option value="أغذية">أغذية</option>
+          <option value="منظفات">منظفات</option>
+          <option value="إلكترونيات">إلكترونيات</option>
+          <option value="أخرى">أخرى</option>
+        </select>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label data-ar="السعر" data-en="Price">السعر</label>
+          <input id="edit-price" type="number" min="0" step="0.01"/>
+        </div>
+        <div class="form-group">
+          <label data-ar="الكمية" data-en="Qty">الكمية</label>
+          <input id="edit-qty" type="number" min="0"/>
+        </div>
+      </div>
+      <div class="form-group">
+        <label data-ar="الباركود" data-en="Barcode">الباركود</label>
+        <div style="display:flex;gap:8px">
+          <input id="edit-barcode" style="flex:1"/>
+          <button class="btn btn-outline btn-sm" onclick="openEditScanner()">📷</button>
+        </div>
+      </div>
+      <div class="modal-actions">
+        <button class="btn btn-primary" style="flex:1" onclick="saveEdit()"><span data-ar="حفظ" data-en="Save">حفظ</span></button>
+        <button class="btn btn-outline" style="flex:1" onclick="closeEdit()"><span data-ar="إلغاء" data-en="Cancel">إلغاء</span></button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <style>
+    @keyframes scanline {
+      0%   { top: 10%; opacity: 1; }
+      50%  { top: 90%; opacity: 1; }
+      100% { top: 10%; opacity: 1; }
+    }
+    #inv-scanner-viewport video {
+      width: 100% !important;
+      height: 100% !important;
+      object-fit: cover;
+    }
+    #inv-scanner-viewport canvas { display: none !important; }
+  </style>
+
+  <script src="js/app.js"></script>
+  <script src="js/inventory.js"></script>
+</body>
+</html>

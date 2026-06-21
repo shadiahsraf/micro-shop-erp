@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>نقطة البيع – MicroShop ERP</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;900&display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" href="css/style.css"/>
+  <!-- QuaggaJS للباركود -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/quagga/0.12.1/quagga.min.js"></script>
+</head>
+<body>
+  <div class="topbar">
+    <div class="logo"><span>Micro</span>Shop ERP</div>
+    <div style="display:flex;align-items:center;gap:12px">
+      <span id="shop-name-display" style="color:rgba(255,255,255,.7);font-size:.88rem"></span>
+      <button class="lang-btn" onclick="toggleLang()">EN / عربي</button>
+      <button class="lang-btn" onclick="logout()" style="background:rgba(233,69,96,.3);border-color:var(--accent)">خروج</button>
+    </div>
+  </div>
+
+  <div class="page-wrap">
+    <a href="index.html" class="back-btn">← <span data-ar="الرئيسية" data-en="Home">الرئيسية</span></a>
+    <div class="section-title" data-ar="🧾 نقطة البيع" data-en="🧾 Point of Sale">🧾 نقطة البيع</div>
+    <div class="section-sub"   data-ar="اختر المنتجات أو امسح الباركود" data-en="Select products or scan barcode">اختر المنتجات أو امسح الباركود</div>
+
+    <!-- SEARCH + SCAN BAR -->
+    <div class="card" style="padding:14px 18px;margin-bottom:16px">
+      <div style="display:flex;gap:10px;align-items:center">
+        <input id="pos-search" placeholder="🔍 ابحث أو اكتب باركود..." style="flex:1" oninput="renderProducts()"/>
+        <button class="btn btn-primary" onclick="openPosScanner()" style="white-space:nowrap;flex-shrink:0">
+          📷 <span data-ar="مسح باركود" data-en="Scan">مسح باركود</span>
+        </button>
+      </div>
+      <div style="font-size:.78rem;color:var(--muted);margin-top:6px"
+           data-ar="💡 لو عندك scanner USB: وجّهه للباركود مباشرة وهيتضاف للسلة أوتوماتيك"
+           data-en="💡 USB scanner: just scan directly and item will be added automatically">
+        💡 لو عندك scanner USB: وجّهه للباركود مباشرة وهيتضاف للسلة أوتوماتيك
+      </div>
+    </div>
+
+    <div class="pos-layout">
+      <div>
+        <div class="pos-products" id="pos-products"></div>
+        <div id="pos-empty" style="display:none;text-align:center;padding:40px;color:var(--muted)">
+          <div style="font-size:2.5rem">🔍</div>
+          <span data-ar="لا توجد منتجات" data-en="No products">لا توجد منتجات</span>
+        </div>
+      </div>
+
+      <div class="cart-panel">
+        <div class="cart-title" data-ar="🛒 السلة" data-en="🛒 Cart">🛒 السلة</div>
+        <div class="form-group" style="margin-bottom:14px">
+          <label data-ar="العميل (اختياري)" data-en="Customer (optional)">العميل (اختياري)</label>
+          <select id="cart-customer"></select>
+        </div>
+        <div id="cart-items"></div>
+        <div style="margin-top:14px">
+          <div class="cart-total-row"><span data-ar="المجموع" data-en="Subtotal">المجموع</span><span id="subtotal">0.00 ج.م</span></div>
+          <div class="cart-total-row"><span data-ar="ضريبة 14%" data-en="Tax 14%">ضريبة 14%</span><span id="tax-val">0.00 ج.م</span></div>
+          <div class="cart-total-row grand"><span data-ar="الإجمالي" data-en="Total">الإجمالي</span><span id="grand-total">0.00 ج.م</span></div>
+        </div>
+        <button class="btn btn-primary btn-full" style="margin-top:16px" onclick="openInvoice()">
+          🧾 <span data-ar="إصدار فاتورة" data-en="Create Invoice">إصدار فاتورة</span>
+        </button>
+        <button class="btn btn-outline btn-full" style="margin-top:8px" onclick="clearCart()">
+          <span data-ar="مسح السلة" data-en="Clear Cart">مسح السلة</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══ SCANNER MODAL (POS) ══ -->
+  <div class="overlay" id="pos-scanner-overlay">
+    <div class="modal" style="direction:inherit;font-family:'Cairo',sans-serif;max-width:520px">
+
+      <div style="font-weight:900;font-size:1.1rem;margin-bottom:4px">
+        📷 <span data-ar="مسح باركود المنتج" data-en="Scan Product Barcode">مسح باركود المنتج</span>
+      </div>
+      <div style="font-size:.82rem;color:var(--muted);margin-bottom:14px"
+           data-ar="امسح الباركود وهيتضاف للسلة مباشرة" data-en="Scan barcode to add to cart instantly">
+        امسح الباركود وهيتضاف للسلة مباشرة
+      </div>
+
+      <!-- Camera selector -->
+      <div class="form-group" style="margin-bottom:12px">
+        <label data-ar="اختر الكاميرا" data-en="Select Camera">اختر الكاميرا</label>
+        <select id="pos-camera-select" onchange="switchCamera('pos')"></select>
+      </div>
+
+      <!-- Video -->
+      <div id="pos-scanner-viewport" style="
+        width:100%;height:260px;
+        background:#000;border-radius:14px;
+        overflow:hidden;position:relative;
+      ">
+        <div id="pos-scanner-hint" style="
+          position:absolute;inset:0;display:flex;flex-direction:column;
+          align-items:center;justify-content:center;color:#fff;gap:10px;
+          font-size:.9rem;text-align:center;padding:20px;
+        ">
+          <div style="font-size:2.5rem">📷</div>
+          <span data-ar="جاري تشغيل الكاميرا..." data-en="Starting camera...">جاري تشغيل الكاميرا...</span>
+        </div>
+        <div id="pos-scan-line" style="display:none;
+          position:absolute;left:5%;right:5%;height:2px;
+          background:linear-gradient(90deg,transparent,#e94560,transparent);
+          animation:scanline 2s linear infinite;top:50%;
+        "></div>
+      </div>
+
+      <!-- Last scan result -->
+      <div id="pos-scan-result" style="
+        display:none;margin-top:12px;padding:12px 16px;
+        background:#d1fae5;border-radius:10px;
+        font-weight:700;color:#059669;font-size:.95rem;text-align:center;
+      "></div>
+
+      <!-- Manual fallback -->
+      <div style="margin-top:12px">
+        <label style="font-size:.8rem;color:var(--muted)" data-ar="أو أدخل الباركود يدوياً:" data-en="Or enter manually:">أو أدخل الباركود يدوياً:</label>
+        <div style="display:flex;gap:8px;margin-top:4px">
+          <input id="pos-manual-barcode" placeholder="1234567890..." style="flex:1"
+                 onkeydown="if(event.key==='Enter') confirmManualBarcode('pos')"/>
+          <button class="btn btn-primary btn-sm" onclick="confirmManualBarcode('pos')">
+            <span data-ar="إضافة" data-en="Add">إضافة</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="modal-actions" style="margin-top:14px">
+        <button class="btn btn-outline" style="flex:1" onclick="closePosScanner()">
+          <span data-ar="إغلاق" data-en="Close">إغلاق</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══ INVOICE MODAL ══ -->
+  <div class="overlay" id="invoice-overlay">
+    <div class="modal">
+      <div class="invoice-header">
+        <div style="font-size:2.2rem;margin-bottom:4px">🧾</div>
+        <h2>MicroShop ERP</h2>
+        <p id="inv-date"></p>
+        <p id="inv-customer" style="margin-top:2px;color:#555"></p>
+      </div>
+      <hr class="invoice-divider"/>
+      <div id="inv-items"></div>
+      <hr class="invoice-divider"/>
+      <div class="invoice-row"><span>Subtotal</span><span id="inv-sub"></span></div>
+      <div class="invoice-row"><span>Tax (14%)</span><span id="inv-tax"></span></div>
+      <div class="invoice-row total"><span>TOTAL</span><span id="inv-total"></span></div>
+      <hr class="invoice-divider"/>
+      <div class="invoice-footer">شكراً لتعاملكم معنا 🙏<br/>Thank you for your business</div>
+      <div class="modal-actions">
+        <button class="btn btn-success" style="flex:1" onclick="confirmInvoice()">
+          ✓ <span data-ar="تأكيد + طباعة" data-en="Confirm + Print">تأكيد + طباعة</span>
+        </button>
+        <button class="btn btn-outline" style="flex:1" onclick="printInvoice()">
+          🖨 <span data-ar="معاينة فقط" data-en="Preview">معاينة فقط</span>
+        </button>
+        <button class="btn btn-outline" style="flex:1" onclick="closeInvoice()">
+          ✕ <span data-ar="إلغاء" data-en="Cancel">إلغاء</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <style>
+    @keyframes scanline {
+      0%   { top:10%; opacity:1; }
+      50%  { top:90%; opacity:1; }
+      100% { top:10%; opacity:1; }
+    }
+    #pos-scanner-viewport video,
+    #inv-scanner-viewport video { width:100% !important; height:100% !important; object-fit:cover; }
+    #pos-scanner-viewport canvas,
+    #inv-scanner-viewport canvas { display:none !important; }
+  </style>
+
+  <script src="js/app.js"></script>
+  <script src="js/pos.js"></script>
+</body>
+</html>

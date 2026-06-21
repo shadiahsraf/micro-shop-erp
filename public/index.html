@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>MicroShop ERP</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;900&display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" href="css/style.css"/>
+</head>
+<body>
+
+  <div class="topbar">
+    <div class="logo"><span>Micro</span>Shop ERP</div>
+    <div style="display:flex;align-items:center;gap:12px">
+      <span id="shop-name-display" style="color:rgba(255, 255, 255, 0.7);font-size:.88rem"></span>
+      <button class="lang-btn" onclick="toggleLang()">EN / عربي</button>
+      <button class="lang-btn" onclick="logout()" style="background:rgba(233,69,96,.3);border-color:var(--accent)">
+        خروج
+      </button>
+    </div>
+  </div>
+
+  <div class="home-hero">
+    <h1 class="home-title" data-ar="نظام إدارة <span>محلك</span>" data-en="Manage Your <span>Shop</span>">
+      نظام إدارة <span>محلك</span>
+    </h1>
+    <p class="home-sub" data-ar="كل اللي محتاجه في مكان واحد" data-en="Everything you need in one place">
+      كل اللي محتاجه في مكان واحد
+    </p>
+    <div class="home-grid">
+      <a href="inventory.html" class="home-card card-inv">
+        <div class="card-icon">📦</div>
+        <div class="card-label" data-ar="المخزون"    data-en="Inventory">المخزون</div>
+        <div class="card-sub"   data-ar="إدارة المنتجات" data-en="Manage products">إدارة المنتجات</div>
+      </a>
+      <a href="pos.html" class="home-card card-pos">
+        <div class="card-icon">🧾</div>
+        <div class="card-label" data-ar="نقطة البيع" data-en="Point of Sale">نقطة البيع</div>
+        <div class="card-sub"   data-ar="فواتير العملاء" data-en="Customer invoices">فواتير العملاء</div>
+      </a>
+      <a href="reports.html" class="home-card card-rep">
+        <div class="card-icon">📊</div>
+        <div class="card-label" data-ar="التقارير"   data-en="Reports">التقارير</div>
+        <div class="card-sub"   data-ar="مالية ومبيعات" data-en="Finance & sales">مالية ومبيعات</div>
+      </a>
+      <a href="customers.html" class="home-card card-cus">
+        <div class="card-icon">👥</div>
+        <div class="card-label" data-ar="العملاء"    data-en="Customers">العملاء</div>
+        <div class="card-sub"   data-ar="سجل العملاء" data-en="Customer records">سجل العملاء</div>
+      </a>
+    </div>
+  </div>
+
+  <script src="js/app.js"></script>
+  <script> document.addEventListener('DOMContentLoaded', checkAuth); </script>
+</body>
+</html>

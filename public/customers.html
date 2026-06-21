@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>العملاء – MicroShop ERP</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;900&display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" href="css/style.css"/>
+</head>
+<body>
+  <div class="topbar">
+    <div class="logo"><span>Micro</span>Shop ERP</div>
+    <div style="display:flex;align-items:center;gap:12px">
+      <span id="shop-name-display" style="color:rgba(255,255,255,.7);font-size:.88rem"></span>
+      <button class="lang-btn" onclick="toggleLang()">EN / عربي</button>
+      <button class="lang-btn" onclick="logout()" style="background:rgba(233,69,96,.3);border-color:var(--accent)">خروج</button>
+    </div>
+  </div>
+
+  <div class="page-wrap">
+    <a href="index.html" class="back-btn">← <span data-ar="الرئيسية" data-en="Home">الرئيسية</span></a>
+    <div class="section-title" data-ar="👥 العملاء"              data-en="👥 Customers">👥 العملاء</div>
+    <div class="section-sub"   data-ar="سجّل وتابع بيانات عملائك" data-en="Register and track customers">سجّل وتابع بيانات عملائك</div>
+
+    <div class="card">
+      <div class="form-row">
+        <div class="form-group">
+          <label data-ar="اسم العميل" data-en="Name">اسم العميل</label>
+          <input id="cust-name" placeholder="مثال: أحمد محمد"/>
+        </div>
+        <div class="form-group">
+          <label data-ar="رقم الهاتف" data-en="Phone">رقم الهاتف</label>
+          <input id="cust-phone" type="tel" placeholder="01xxxxxxxxx" style="direction:ltr"/>
+        </div>
+      </div>
+      <div class="form-group">
+        <label data-ar="ملاحظات (اختياري)" data-en="Notes (optional)">ملاحظات</label>
+        <input id="cust-notes" placeholder="مثال: عميل دائم"/>
+      </div>
+      <button class="btn btn-primary" onclick="addCustomer()">
+        + <span data-ar="تسجيل عميل" data-en="Register">تسجيل عميل</span>
+      </button>
+    </div>
+
+    <div class="card" style="padding:14px 18px;margin-bottom:12px">
+      <input id="cust-search" placeholder="🔍 ابحث باسم أو رقم..." oninput="renderCustomers()"/>
+    </div>
+
+    <div id="cust-counter" style="font-size:.88rem;color:var(--muted);margin-bottom:12px"></div>
+    <div class="customer-grid" id="customer-grid"></div>
+    <div id="cust-empty" style="display:none;text-align:center;padding:50px;color:var(--muted)">
+      <div style="font-size:3rem">👤</div>
+      <div data-ar="لا يوجد عملاء بعد" data-en="No customers yet">لا يوجد عملاء بعد</div>
+    </div>
+  </div>
+
+  <!-- EDIT MODAL -->
+  <div class="overlay" id="edit-overlay">
+    <div class="modal" style="direction:inherit;font-family:'Cairo',sans-serif">
+      <div style="font-weight:900;font-size:1.1rem;margin-bottom:18px" data-ar="✏️ تعديل العميل" data-en="✏️ Edit Customer">✏️ تعديل العميل</div>
+      <input type="hidden" id="edit-id"/>
+      <div class="form-group"><label data-ar="الاسم" data-en="Name">الاسم</label><input id="edit-name"/></div>
+      <div class="form-group"><label data-ar="الهاتف" data-en="Phone">الهاتف</label><input id="edit-phone" style="direction:ltr"/></div>
+      <div class="form-group"><label data-ar="ملاحظات" data-en="Notes">ملاحظات</label><input id="edit-notes"/></div>
+      <div class="modal-actions">
+        <button class="btn btn-primary" style="flex:1" onclick="saveEdit()"><span data-ar="حفظ" data-en="Save">حفظ</span></button>
+        <button class="btn btn-outline" style="flex:1" onclick="closeEdit()"><span data-ar="إلغاء" data-en="Cancel">إلغاء</span></button>
+      </div>
+    </div>
+  </div>
+
+  <!-- DETAIL MODAL -->
+  <div class="overlay" id="detail-overlay">
+    <div class="modal" style="direction:inherit;font-family:'Cairo',sans-serif">
+      <div style="display:flex;align-items:center;gap:14px;margin-bottom:20px">
+        <div id="detail-avatar" class="cust-avatar" style="width:56px;height:56px;font-size:1.4rem"></div>
+        <div>
+          <div id="detail-name"       style="font-size:1.1rem;font-weight:900"></div>
+          <div id="detail-phone"      style="color:var(--muted);font-size:.88rem;direction:ltr"></div>
+          <div id="detail-notes-text" style="color:var(--muted);font-size:.8rem;margin-top:2px"></div>
+        </div>
+      </div>
+      <hr class="invoice-divider"/>
+      <div style="font-weight:800;margin-bottom:12px" data-ar="فواتير العميل" data-en="Customer Invoices">فواتير العميل</div>
+      <div id="detail-invoices"></div>
+      <button class="btn btn-outline btn-full" style="margin-top:16px" onclick="closeDetail()">
+        <span data-ar="إغلاق" data-en="Close">إغلاق</span>
+      </button>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+  <script src="js/app.js"></script>
+  <script src="js/customers.js"></script>
+</body>
+</html>

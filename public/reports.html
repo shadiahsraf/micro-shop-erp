@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>التقارير – MicroShop ERP</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;900&display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" href="css/style.css"/>
+</head>
+<body>
+  <div class="topbar">
+    <div class="logo"><span>Micro</span>Shop ERP</div>
+    <div style="display:flex;align-items:center;gap:12px">
+      <span id="shop-name-display" style="color:rgba(255,255,255,.7);font-size:.88rem"></span>
+      <button class="lang-btn" onclick="toggleLang()">EN / عربي</button>
+      <button class="lang-btn" onclick="logout()" style="background:rgba(233,69,96,.3);border-color:var(--accent)">خروج</button>
+    </div>
+  </div>
+
+  <div class="page-wrap">
+    <a href="index.html" class="back-btn">← <span data-ar="الرئيسية" data-en="Home">الرئيسية</span></a>
+    <div class="section-title" data-ar="📊 التقارير" data-en="📊 Reports">📊 التقارير</div>
+    <div class="section-sub"   data-ar="ملخص النشاط التجاري" data-en="Business activity summary">ملخص النشاط التجاري</div>
+
+    <div class="stats-grid" id="stats-grid"></div>
+
+    <div class="card" style="margin-bottom:20px">
+      <div style="font-weight:800;font-size:1rem;margin-bottom:16px" data-ar="📈 المبيعات (آخر 7)" data-en="📈 Sales (last 7)">📈 المبيعات (آخر 7)</div>
+      <div id="bar-chart" style="display:flex;align-items:flex-end;gap:8px;height:140px;padding-bottom:8px"></div>
+    </div>
+
+    <div style="display:flex;gap:8px;margin-bottom:16px">
+      <button class="tab-btn active" onclick="switchTab('invoices')" data-ar="الفواتير"      data-en="Invoices">الفواتير</button>
+      <button class="tab-btn"        onclick="switchTab('products')" data-ar="المنتجات"      data-en="Products">المنتجات</button>
+      <button class="tab-btn"        onclick="switchTab('lowstock')" data-ar="مخزون منخفض"  data-en="Low Stock">مخزون منخفض</button>
+    </div>
+
+    <!-- INVOICES TAB -->
+    <div id="tab-invoices">
+      <div style="font-size:.82rem;color:var(--muted);margin-bottom:8px" data-ar="اضغط على أي فاتورة لعرض تفاصيلها" data-en="Click any invoice to view details">اضغط على أي فاتورة لعرض تفاصيلها</div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr>
+            <th data-ar="رقم الفاتورة" data-en="Invoice #">رقم الفاتورة</th>
+            <th data-ar="التاريخ"      data-en="Date">التاريخ</th>
+            <th data-ar="المنتجات"     data-en="Items">المنتجات</th>
+            <th data-ar="الإجمالي"     data-en="Total">الإجمالي</th>
+            <th data-ar="العميل"       data-en="Customer">العميل</th>
+            <th data-ar="الحالة"       data-en="Status">الحالة</th>
+          </tr></thead>
+          <tbody id="invoices-table"></tbody>
+        </table>
+      </div>
+      <div id="inv-empty" style="display:none;text-align:center;padding:40px;color:var(--muted)">
+        <div style="font-size:2.5rem">🧾</div>
+        <div data-ar="لا توجد فواتير بعد" data-en="No invoices yet">لا توجد فواتير بعد</div>
+      </div>
+    </div>
+
+    <!-- PRODUCTS TAB -->
+    <div id="tab-products" style="display:none">
+      <div class="table-wrap">
+        <table>
+          <thead><tr>
+            <th data-ar="المنتج"        data-en="Product">المنتج</th>
+            <th data-ar="الفئة"         data-en="Category">الفئة</th>
+            <th data-ar="السعر"         data-en="Price">السعر</th>
+            <th data-ar="المخزون"       data-en="Stock">المخزون</th>
+            <th data-ar="القيمة الكلية" data-en="Total Value">القيمة الكلية</th>
+          </tr></thead>
+          <tbody id="products-table"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- LOW STOCK TAB -->
+    <div id="tab-lowstock" style="display:none">
+      <div class="table-wrap">
+        <table>
+          <thead><tr>
+            <th data-ar="المنتج"          data-en="Product">المنتج</th>
+            <th data-ar="الكمية المتبقية" data-en="Qty">الكمية</th>
+            <th data-ar="الحالة"          data-en="Status">الحالة</th>
+          </tr></thead>
+          <tbody id="lowstock-table"></tbody>
+        </table>
+      </div>
+      <div id="low-empty" style="display:none;text-align:center;padding:40px;color:var(--muted)">
+        <div style="font-size:2.5rem">✅</div>
+        <div data-ar="كل المنتجات متوفرة" data-en="All products well stocked">كل المنتجات متوفرة</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- INVOICE DETAIL MODAL -->
+  <div class="overlay" id="invoice-detail-overlay">
+    <div class="modal">
+      <div class="invoice-header">
+        <div style="font-size:2rem;margin-bottom:4px">🧾</div>
+        <h2>MicroShop ERP</h2>
+        <p id="detail-inv-date"  style="color:var(--muted);font-size:.82rem"></p>
+        <p id="detail-inv-num"   style="font-weight:900;font-size:1rem;margin-top:4px;color:var(--accent)"></p>
+        <p id="detail-inv-cust"  style="font-size:.85rem;margin-top:2px"></p>
+      </div>
+      <hr class="invoice-divider"/>
+      <div id="detail-inv-items"></div>
+      <hr class="invoice-divider"/>
+      <div class="invoice-row"><span>Subtotal</span><span id="detail-inv-sub"></span></div>
+      <div class="invoice-row"><span>Tax (14%)</span><span id="detail-inv-tax"></span></div>
+      <div class="invoice-row total"><span>TOTAL</span><span id="detail-inv-total"></span></div>
+      <hr class="invoice-divider"/>
+      <div class="invoice-footer">شكراً لتعاملكم معنا 🙏<br/>Thank you for your business</div>
+      <button class="btn btn-outline btn-full" style="margin-top:16px" onclick="closeInvoiceDetail()">
+        <span data-ar="إغلاق" data-en="Close">إغلاق</span>
+      </button>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+  <script src="js/app.js"></script>
+  <script src="js/reports.js"></script>
+</body>
+</html>
